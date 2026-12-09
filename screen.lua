@@ -272,6 +272,14 @@ function SignpostScreen:updateStatus(msg)
     self:refreshActionBar()
 end
 
+-- Records (game-common's puzzle_stats.lua): nil until the player solves the
+-- puzzle; the time comes from the board's timer, and a hint or the
+-- solution shown keeps it out of the records.
+function SignpostScreen:solveRecord()
+    if not self.board:isSolved() then return nil end
+    return { size = T("%1×%1", self.board.n), level = self.board.difficulty }
+end
+
 -- Showing the solution can be hidden again, so only solving it ends the round.
 function SignpostScreen:isRoundOver()
     return self.board:isSolved()
