@@ -2,6 +2,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## [1.3.8] - 2026-12-09
+
+### Fixed
+- The undo history saved with the game is bounded to the last 200 moves, like
+  the rest of the collection's: it no longer grows the settings file (and
+  every save) without limit over a long game. A game saved by an older
+  version loads with its 200 most recent moves.
+
+### Changed
+- Picks up game-common 1.23.0: timers and play time stop while the reader
+  sleeps, and a saved game that can no longer be read offers to start a new
+  one instead of keeping the game from opening.
+
+
 ## [1.3.7] - 2026-12-09
 
 ### Changed

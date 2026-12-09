@@ -22,10 +22,22 @@ local function lrequire(name)
 end
 
 local UndoStack = require("undo_stack")
+
 local Timer     = require("timer")
 local Hint      = require("hint")
 
 local Solver = lrequire("solver")
+
+-- The undo stack is saved with the game, so it is bounded like the rest of
+-- the fleet's. Saves from before the bound may hold more moves: keep the
+-- most recent UNDO_MAX.
+local UNDO_MAX = 200
+local function recentUndo(list)
+    if type(list) ~= "table" or #list <= UNDO_MAX then return list end
+    local out = {}
+    for i = #list - UNDO_MAX + 1, #list do out[#out + 1] = list[i] end
+    return out
+end
 
 local SignpostBoard = {}
 SignpostBoard.__index = SignpostBoard
@@ -45,7 +57,7 @@ function SignpostBoard:new(opts)
     local o = setmetatable({
         n          = opts.n or SignpostBoard.DEFAULT_N,
         difficulty = opts.difficulty or "easy",
-        undo       = UndoStack:new(),
+        undo       = UndoStack:new({ max_size = UNDO_MAX }),
         timer      = Timer:new(),
     }, self)
     o:_reset()
@@ -467,7 +479,7 @@ function SignpostBoard:load(data)
     self.solved     = data.solved and true or false
     self.hints_used = data.hints_used or 0
     self.timer:load(data.timer)
-    self.undo:load(data.undo)
+    self.undo:load(recentUndo(data.undo))
     return true
 end
 
